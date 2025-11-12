@@ -18,7 +18,6 @@ public class DriverFactory {
             WebDriver driver = new ChromeDriver(options);
             setUpDriverTimeoutsAndWindow(driver);
 
-            // Скрываем признаки автоматизации через CDP
             ((ChromeDriver) driver).executeCdpCommand("Page.addScriptToEvaluateOnNewDocument", Map.of(
                     "source", "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
             ));
@@ -29,18 +28,17 @@ public class DriverFactory {
             ChromeOptions options = new ChromeOptions();
             configureCommonOptions(options);
 
-            // Укажите путь к исполняемому файлу Яндекс.Браузера на вашей системе
-            // Для Windows путь обычно выглядит так:
-            // options.setBinary("C:\\Users\\ВашеИмя\\AppData\\Local\\Yandex\\YandexBrowser\\Application\\browser.exe");
-            // options.setBinary("C:\\Program Files\\Yandex\\YandexBrowser\\Application\\browser.exe");
-
-            // Пример (раскомментируйте и укажите актуальный путь!):
-            // options.setBinary("C:\\Users\\ZakharovaVF\\AppData\\Local\\Yandex\\YandexBrowser\\Application\\browser.exe");
+            String yandexBinary = System.getProperty("yandex.binary");
+            if (yandexBinary == null || yandexBinary.isEmpty()) {
+                throw new IllegalStateException(
+                        "Для запуска Яндекс.Браузера укажите путь через: -Dyandex.binary=\"C:\\path\\to\\browser.exe\""
+                );
+            }
+            options.setBinary(yandexBinary);
 
             WebDriver driver = new ChromeDriver(options);
             setUpDriverTimeoutsAndWindow(driver);
 
-            // Яндекс.Браузер также поддерживает CDP, поэтому скрытие webdriver работает
             ((ChromeDriver) driver).executeCdpCommand("Page.addScriptToEvaluateOnNewDocument", Map.of(
                     "source", "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
             ));
